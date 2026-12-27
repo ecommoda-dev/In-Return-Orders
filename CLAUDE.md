@@ -2,13 +2,13 @@
 
 # طابور «في طريق الرجوع» — In-Return Orders (`In-Return-Orders`)
 
-![version](https://img.shields.io/badge/worker-v1.3.0-blue)
+![version](https://img.shields.io/badge/worker-v1.4.0-blue)
 
 **بتعمل إيه:** بترجّع الأوردرات اللي حالتها **`In-Return`** — مرتجعة وفي طريقها
 للمخزن و**محدش سجّل لها `Returned`** لسه — في الشحنة الأصلية
 (`custom.manual_status`) أو دورة الاستبدال/الاسترجاع (`custom.status_2_r_e`).
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `1.3.0` (`WORKER_VERSION` في `index.js`)
+**الإصدار:** `1.4.0` (`WORKER_VERSION` في `index.js`)
 
 > 🔴 **الريبو ده Worker وبس — مفيش واجهة هنا ومفيش نسخة مستقلة.** الواجهة
 > الوحيدة هي **`In-Return-Orders.html`** جوّه `Delivery-COD-Operations-Center`
@@ -184,12 +184,12 @@ Step 3 (أداة قراءة → wildcard): الرد فيه اسم العميل �
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | **v3.10.0** |
-| ecommoda-constants | **v4.4.0** |
+| ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** |
-| shopify-graphql-helper | **v2.4.0** |
+| shopify-graphql-helper | **v3.4.0** (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | **v8.6.0** (الواجهة في ريبو الهب — البصمة هنا للتوثيق) |
 
-آخر مطابقة: 22-11-2026 · الـ Worker `1.3.0`
+آخر مطابقة: 27-12-2026 · الـ Worker `1.4.0` (ترقية Shopify Admin API 2026-01 → 2026-10)
 
 ---
 
@@ -201,5 +201,7 @@ Step 3 (أداة قراءة → wildcard): الرد فيه اسم العميل �
 آخر تحديث: 01-11-2026 — 12:00
 
 آخر تحديث: 22-11-2026 — `1.3.0` (طلب أحمد: تصنيف استبدال/استرجاع من دفتر `order.agreements` على `order-lifecycle` v1.11.1 بدل `exchangeLineItems` + `returnFlags`. الواجهة في ريبو الهب v2.9.0. اتجرّب منطق `readCycleTypes` على حالات الدفتر (#66895 · حذف البديل · قطعة بعد مرتجع · NO_AGREEMENT) — **ما اتجرّبش على شوبيفاي حقيقية**، وتكلفة الاستعلام مش مقيسة.)
+
+آخر تحديث: 27-12-2026 — `1.4.0` (ترقية Shopify Admin API 2026-01 → 2026-10 — `SHOPIFY_API_VERSION` بس. المستندات الأربعة (`InReturnQueue` · `CycleTypes` · `MoreAgreements` · `Diag`) اتأكدت على schema 2026-10 بلا تعديل، وفلتري الماكينتين اتجرّبوا قراءة حية. 🟡 `fulfillment` بيرجع `displayFulfillmentStatus` خام — على 2026-10 ممكن يبقى `FULFILLMENT_NOT_REQUIRED`؛ التسمية العربي مكانها الواجهة في ريبو الهب.)
 
 </div>
