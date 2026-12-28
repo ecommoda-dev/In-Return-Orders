@@ -2,13 +2,13 @@
 
 # طابور «في طريق الرجوع» — In-Return Orders (`In-Return-Orders`)
 
-![version](https://img.shields.io/badge/worker-v1.4.0-blue)
+![version](https://img.shields.io/badge/worker-v1.5.0-blue)
 
 **بتعمل إيه:** بترجّع الأوردرات اللي حالتها **`In-Return`** — مرتجعة وفي طريقها
 للمخزن و**محدش سجّل لها `Returned`** لسه — في الشحنة الأصلية
 (`custom.manual_status`) أو دورة الاستبدال/الاسترجاع (`custom.status_2_r_e`).
 **مين بيستخدمها:** الشحن والتحصيل
-**الإصدار:** `1.4.0` (`WORKER_VERSION` في `index.js`)
+**الإصدار:** `1.5.0` (`WORKER_VERSION` في `index.js`)
 
 > 🔴 **الريبو ده Worker وبس — مفيش واجهة هنا ومفيش نسخة مستقلة.** الواجهة
 > الوحيدة هي **`In-Return-Orders.html`** جوّه `Delivery-COD-Operations-Center`
@@ -51,7 +51,7 @@ D1         : ❌ الأداة مابتلمسش السجل
 | `action` | Method | بيعمل إيه |
 |---|---|---|
 | `get_config` | GET | `WORKER_VERSION` — الواجهة بتقارنه بـ`min` |
-| `diag` | GET | فحص ذاتي بلا كتابة — **مصفوفة `[{ ok, label, detail, hint }]`** |
+| `diag` | GET | فحص ذاتي بلا كتابة — **مصفوفة `[{ ok, label, detail, hint }]`** · من `1.5.0` فيها سطرين `تطبيق شوبيفاي (Custom App)` و`شوبيفاي API version` (المطلوب · الفعلي من هيدر `X-Shopify-API-Version`) |
 | **`get_in_return_queue`** | GET | أوردرات `In-Return` (الماكينتين) بحقولها الخام — **من `01/04/2026` وطالع** |
 
 > 🔴 **انحراف مقصود ومكتوب:** مفيش `check_employee`/`register_pin`/
@@ -183,13 +183,13 @@ Step 3 (أداة قراءة → wildcard): الرد فيه اسم العميل �
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | **v3.10.0** |
+| ecommoda-worker-builder | **v4.6.1** |
 | ecommoda-constants | **v6.5.0** (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | ecommoda-order-lifecycle | **v1.11.1** |
 | shopify-graphql-helper | **v3.4.0** (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 | ecommoda-html-builder | **v8.6.0** (الواجهة في ريبو الهب — البصمة هنا للتوثيق) |
 
-آخر مطابقة: 27-12-2026 · الـ Worker `1.4.0` (ترقية Shopify Admin API 2026-01 → 2026-10)
+آخر مطابقة: 28-12-2026 · الـ Worker `1.5.0` (سطر worker-builder بس — v4.6.1: سطري diag؛ باقي الصفوف زي ما هي) · قبلها 27-12-2026 · `1.4.0` (ترقية Shopify Admin API 2026-01 → 2026-10)
 
 ---
 
@@ -203,5 +203,7 @@ Step 3 (أداة قراءة → wildcard): الرد فيه اسم العميل �
 آخر تحديث: 22-11-2026 — `1.3.0` (طلب أحمد: تصنيف استبدال/استرجاع من دفتر `order.agreements` على `order-lifecycle` v1.11.1 بدل `exchangeLineItems` + `returnFlags`. الواجهة في ريبو الهب v2.9.0. اتجرّب منطق `readCycleTypes` على حالات الدفتر (#66895 · حذف البديل · قطعة بعد مرتجع · NO_AGREEMENT) — **ما اتجرّبش على شوبيفاي حقيقية**، وتكلفة الاستعلام مش مقيسة.)
 
 آخر تحديث: 27-12-2026 — `1.4.0` (ترقية Shopify Admin API 2026-01 → 2026-10 — `SHOPIFY_API_VERSION` بس. المستندات الأربعة (`InReturnQueue` · `CycleTypes` · `MoreAgreements` · `Diag`) اتأكدت على schema 2026-10 بلا تعديل، وفلتري الماكينتين اتجرّبوا قراءة حية. 🟡 `fulfillment` بيرجع `displayFulfillmentStatus` خام — على 2026-10 ممكن يبقى `FULFILLMENT_NOT_REQUIRED`؛ التسمية العربي مكانها الواجهة في ريبو الهب.)
+
+آخر تحديث: 28-12-2026 — `1.5.0` (worker-builder v4.6.1: سطرين جداد في `diag` — اسم الـ Custom App والـ API version المطلوب مقابل الفعلي من هيدر `X-Shopify-API-Version` — من نفس ثابت `SHOPIFY_API_VERSION`. `getAccessToken` (retry) و`queryCost` وحارس `WORKER_SECRET` كانوا موجودين. صفر تغيير في رد `get_in_return_queue`، والـ `min` في الهب ما اترفعش.)
 
 </div>

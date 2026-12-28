@@ -3,8 +3,8 @@
 // Worker: in-return-orders-worker — EcomModa
 // Tool:   طابور «في طريق الرجوع» (In-Return Orders)
 //
-// skills: worker-builder v3.10.0 · constants v6.5.0 · order-lifecycle v1.9.0
-//         · shopify-graphql-helper v3.4.0 · html-builder v8.6.0 — 27-12-2026
+// skills: worker-builder v4.6.1 · constants v6.5.0 · order-lifecycle v1.9.0
+//         · shopify-graphql-helper v3.4.0 · html-builder v8.6.0 — 28-12-2026
 //
 // 🔴 الأداة دي **مالهاش واجهة مستقلة** — الواجهة الوحيدة هي `In-Return-Orders.html`
 //    جوّه `Delivery-COD-Operations-Center`. الريبو ده Worker وبس، بنفس سابقة
@@ -32,7 +32,8 @@
 //    (حدث RTO · أو EXCHANGE/CUSTOMER_RETURN_PICKUP بعد الحدث 23) وكتابة يدوية
 //    من `Order-Status-Updater`. الطابور مايفرّقش — بيقرا القيمة.
 // ══════════════════════════════════════════════════════════════
-const WORKER_VERSION = '1.4.0';   // 1.1.0: returnRequestedAt (عمود «تاريخ الطلب») · 1.2.0: returnKind بتمريرة تانية · 1.3.0: returnKind من دفتر agreements (order-lifecycle v1.11.1 · §2-D) · 1.4.0: Shopify Admin API 2026-01 → 2026-10
+const WORKER_VERSION = '1.5.0';   // 1.5.0: worker-builder v4.6.1 — سطرين diag: Custom App و API version المطلوب·الفعلي (⑨) · صفر تغيير في الطابور
+// 1.1.0: returnRequestedAt (عمود «تاريخ الطلب») · 1.2.0: returnKind بتمريرة تانية · 1.3.0: returnKind من دفتر agreements (order-lifecycle v1.11.1 · §2-D) · 1.4.0: Shopify Admin API 2026-01 → 2026-10
 const TOOL_LABEL     = 'in_return_orders';   // للتعريف في `diag` بس — **مش** قيمة `tool` في D1
 
 // ══════════════════════════════════════════════════════════════
@@ -310,6 +311,37 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify',
     return data;
   }
   throw lastErr || new Error(`${opName}: فشل غير معروف`);
+}
+
+// ─── §DIAG::shopifyApp — سطرين إلزاميين في `?action=diag` (worker-builder Step 5A ⑨) ───
+// ① أنهي Custom App الـ Worker واخد منه صلاحياته ② الإصدار المطلوب ↔ اللي شوبيفاي نفّذت بيه فعلًا.
+// مستقلة بنداءها: مابتحتاجش تعديل في `shopifyGQL`، ومابترميش — الفشل سطر أحمر لوحده.
+// منسوخة كما هي من `templates/worker-skeleton.js` — والإصدار من نفس ثابت `SHOPIFY_API_VERSION`.
+async function diagShopifyApp(env, token, apiVersion) {
+  const A = 'تطبيق شوبيفاي (Custom App)', V = 'شوبيفاي API version';
+  try {
+    const resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/${apiVersion}/graphql.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
+      body: JSON.stringify({ query: '{ currentAppInstallation { app { title apiKey } } }' }),
+    });
+    const served = resp.headers.get('X-Shopify-API-Version');
+    const version = {
+      ok: served === apiVersion, label: V,
+      detail: served
+        ? `المطلوب ${apiVersion} · الفعلي ${served}` + (served === apiVersion ? '' : ' — الأداة شغّالة على إصدار غير المكتوب في الكود')
+        : `المطلوب ${apiVersion} · شوبيفاي ما رجّعتش الهيدر X-Shopify-API-Version`,
+    };
+    const data = await resp.json().catch(() => null);
+    const app = data?.data?.currentAppInstallation?.app;
+    const why = data?.errors?.map?.(e => e.message).join(' | ') || `HTTP ${resp.status}`;
+    return [
+      { ok: !!app?.title, label: A, detail: app?.title ? `${app.title} · Client ID ${app.apiKey}` : `تعذّر — ${why}` },
+      version,
+    ];
+  } catch (e) {
+    return [{ ok: false, label: A, detail: e.message }, { ok: false, label: V, detail: `المطلوب ${apiVersion} · ${e.message}` }];
+  }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -730,6 +762,11 @@ async function handleDiag(env, request) {
     const token = await getAccessToken(env);
     const data  = await shopifyGQL(env, token, DIAG_QUERY, {}, 'diag');
     push(true, 'OAuth شوبيفاي', `التوكن اتجاب بنجاح · المتجر: ${data.data?.shop?.name || '—'}`);
+
+    // 🔴 سطرين إلزاميين (worker-builder v4.6.0 · Step 5A ⑨): اسم الـ Custom App،
+    //    والإصدار المطلوب ↔ الفعلي من هيدر `X-Shopify-API-Version`. نفس ثابت
+    //    `SHOPIFY_API_VERSION` اللي `shopifyGQL` بتستخدمه. الدالة مابترميش.
+    checks.push(...await diagShopifyApp(env, token, SHOPIFY_API_VERSION));
 
     const scopes = (data.data?.currentAppInstallation?.accessScopes || []).map(s => s.handle);
     const canRead = scopes.includes('read_orders') || scopes.includes('write_orders');
