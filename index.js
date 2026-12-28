@@ -3,8 +3,8 @@
 // Worker: in-return-orders-worker — EcomModa
 // Tool:   طابور «في طريق الرجوع» (In-Return Orders)
 //
-// skills: worker-builder v3.10.0 · constants v4.4.0 · order-lifecycle v1.9.0
-//         · shopify-graphql-helper v2.4.0 · html-builder v8.6.0 — 01-11-2026
+// skills: worker-builder v3.10.0 · constants v6.5.0 · order-lifecycle v1.9.0
+//         · shopify-graphql-helper v3.4.0 · html-builder v8.6.0 — 27-12-2026
 //
 // 🔴 الأداة دي **مالهاش واجهة مستقلة** — الواجهة الوحيدة هي `In-Return-Orders.html`
 //    جوّه `Delivery-COD-Operations-Center`. الريبو ده Worker وبس، بنفس سابقة
@@ -32,7 +32,7 @@
 //    (حدث RTO · أو EXCHANGE/CUSTOMER_RETURN_PICKUP بعد الحدث 23) وكتابة يدوية
 //    من `Order-Status-Updater`. الطابور مايفرّقش — بيقرا القيمة.
 // ══════════════════════════════════════════════════════════════
-const WORKER_VERSION = '1.3.0';   // 1.1.0: returnRequestedAt (عمود «تاريخ الطلب») · 1.2.0: returnKind بتمريرة تانية · 1.3.0: returnKind من دفتر agreements (order-lifecycle v1.11.1 · §2-D)
+const WORKER_VERSION = '1.4.0';   // 1.1.0: returnRequestedAt (عمود «تاريخ الطلب») · 1.2.0: returnKind بتمريرة تانية · 1.3.0: returnKind من دفتر agreements (order-lifecycle v1.11.1 · §2-D) · 1.4.0: Shopify Admin API 2026-01 → 2026-10
 const TOOL_LABEL     = 'in_return_orders';   // للتعريف في `diag` بس — **مش** قيمة `tool` في D1
 
 // ══════════════════════════════════════════════════════════════
@@ -97,7 +97,7 @@ const QUEUE_MAX_PAGES = 20;
 // ⛔ **وأي تعديل هنا ينزل على الطابورين التانيين في نفس التمريرة** (درس R1).
 const QUEUE_MIN_CREATED_DAY = '2026-04-01';
 
-const SHOPIFY_API_VERSION = '2026-01';   // `ecommoda-constants` §1 — صريح دايمًا
+const SHOPIFY_API_VERSION = '2026-10';   // `ecommoda-constants` §1 — صريح دايمًا
 
 // ══════════════════════════════════════════════════════════════
 // §CORS — Option B (قايمة صارمة)
